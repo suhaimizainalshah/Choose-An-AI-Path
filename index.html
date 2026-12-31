@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Choose an AI Path: a strategy simulation, 2027–2040</title>
+<meta name="description" content="A free choose-your-own-adventure strategy game about steering advanced AI from 2027 to 2040, inspired by AI 2040: Plan A and The Scramble. Nine endings, real sources, no tracking.">
+<meta property="og:title" content="Choose an AI Path: a strategy simulation, 2027–2040">
+<meta property="og:description" content="You have thirteen years. Steer advanced AI through five possible plans and nine endings. Inspired by AI 2040 and The Scramble.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='6' fill='%230B1522'/%3E%3Cpath d='M17 29V18M17 18L9 10M17 18l8-8M17 18V5' stroke='%23F2A93B' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#E8ECF1; --surface:#F6F8FA; --sunk:#DDE3EA; --ink:#13202E; --muted:#4D5D6E; --line:#C3CDD8;
+  --signal:#A35F00; --verify:#0B727B; --danger:#B42D35; --focus:#1D5FD0;
+  --display:"Chakra Petch", "Bahnschrift", "DIN Alternate", "Segoe UI", system-ui, sans-serif;
+  --body:"Source Serif 4", "Iowan Old Style", Georgia, "Times New Roman", serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#0B1522; --surface:#122036; --sunk:#0E1A2C; --ink:#E5ECF4; --muted:#9BADC0; --line:#25395A;
+    --signal:#F2A93B; --verify:#4FD1D9; --danger:#FF7276; --focus:#8AB4FF;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#0B1522; --surface:#122036; --sunk:#0E1A2C; --ink:#E5ECF4; --muted:#9BADC0; --line:#25395A;
+  --signal:#F2A93B; --verify:#4FD1D9; --danger:#FF7276; --focus:#8AB4FF;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:1.0625rem;line-height:1.6;min-height:100vh;display:flex;flex-direction:column}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Header: identity, timeline spine, tools */
+.bar{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:2rem;padding:1rem clamp(1rem,4vw,2.5rem);border-bottom:1px solid var(--line);background:var(--surface)}
+.brand{display:flex;align-items:center;gap:.75rem}
+.brand h1{font-family:var(--display);font-weight:700;font-size:1.15rem;margin:0;line-height:1.1}
+.brand p{margin:0;font-size:.85rem;color:var(--muted)}
+.track{list-style:none;margin:0;padding:0;display:flex;align-items:center;justify-content:space-between;position:relative;max-width:560px;width:100%;justify-self:center}
+.track::before{content:"";position:absolute;left:6px;right:6px;top:7px;height:2px;background:var(--line)}
+.track .fill{position:absolute;left:6px;top:7px;height:2px;background:var(--verify);transition:width .5s ease}
+.track li{position:relative;display:flex;flex-direction:column;align-items:center;gap:.3rem;font-family:var(--display);font-size:.78rem;color:var(--muted)}
+.track .dot{width:16px;height:16px;border-radius:50%;background:var(--surface);border:2px solid var(--line)}
+.track li.done .dot{background:var(--verify);border-color:var(--verify)}
+.track li.now .dot{background:var(--surface);border-color:var(--signal);box-shadow:0 0 0 4px color-mix(in srgb,var(--signal) 25%,transparent)}
+.track li.now{color:var(--ink);font-weight:600}
+.tools{display:flex;gap:.5rem;align-items:center}
+.tbtn{white-space:nowrap;background:none;border:1px solid var(--line);border-radius:4px;padding:.35rem .7rem;font-family:var(--display);font-size:.85rem;cursor:pointer}
+.tbtn:hover:not(:disabled){border-color:var(--ink)}
+.tbtn:disabled{opacity:.4;cursor:not-allowed}
+.tbtn[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+
+/* Stage */
+.stage{flex:1;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(1.5rem,4vw,3.5rem);max-width:1240px;width:100%;margin:0 auto;padding:clamp(1.25rem,4vw,2.75rem) clamp(1rem,4vw,2.5rem)}
+.viewport{position:sticky;top:1.5rem;align-self:start;display:flex;flex-direction:column;gap:1rem}
+figure.art{margin:0;aspect-ratio:400/260;border-radius:6px;overflow:hidden;border:1px solid var(--line);background:#0A1630;position:relative}
+figure.art svg{display:block;width:100%;height:100%}
+figure.art figcaption{position:absolute;left:0;right:0;bottom:0;padding:.5rem .8rem;font-size:.8rem;color:#DCE6F2;background:linear-gradient(transparent,rgba(5,12,24,.85))}
+
+.meters{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:1rem 1.1rem;display:grid;gap:.7rem}
+.meters h3{margin:0 0 .1rem;font-family:var(--display);font-size:.95rem;font-weight:600}
+.meter{display:grid;grid-template-columns:6.2rem 1fr 2.2rem 3rem;align-items:center;gap:.6rem;font-size:.9rem}
+.meter .lab{font-family:var(--display);font-weight:500}
+.meter .barw{height:8px;background:var(--sunk);border-radius:4px;overflow:hidden}
+.meter .bar{height:100%;background:var(--verify);border-radius:4px;transition:width .6s ease,background .3s}
+.meter.low .bar{background:var(--danger)}
+.meter .val{font-family:var(--display);text-align:right;font-variant-numeric:tabular-nums}
+.meter .d{font-family:var(--display);font-size:.8rem;text-align:left;opacity:0;transition:opacity .3s}
+.meter .d.show{opacity:1}
+.d.up{color:var(--verify)} .d.down{color:var(--danger)}
+.meters .legend{margin:0;font-size:.8rem;color:var(--muted)}
+
+/* Story column */
+.story{max-width:38rem}
+.big{font-family:var(--display);font-weight:700;font-size:clamp(3rem,7vw,4.75rem);line-height:.9;margin:0;color:var(--signal);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.story h2:focus{outline:none}
+.story h2{font-family:var(--display);font-weight:600;font-size:clamp(1.45rem,2.6vw,1.9rem);line-height:1.2;margin:.6rem 0 1rem}
+.prose p{margin:0 0 1rem;line-height:1.7}
+.prompt{font-weight:600}
+
+.choices{list-style:none;margin:1.5rem 0 0;padding:0;display:grid;gap:.6rem}
+.choice{width:100%;display:grid;grid-template-columns:2.2rem 1fr;gap:.8rem;align-items:start;text-align:left;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:4px 6px 6px 4px;padding:.85rem 1rem;cursor:pointer;transition:border-color .15s,transform .15s}
+.choice:hover{border-left-color:var(--signal)}
+.choice:active{transform:translateY(1px)}
+.choice .k{font-family:var(--display);font-weight:700;font-size:1rem;width:2rem;height:2rem;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;color:var(--muted)}
+.choice:hover .k{border-color:var(--signal);color:var(--signal)}
+.choice strong{display:block;font-family:var(--display);font-weight:600;font-size:1.05rem;line-height:1.3}
+.choice .desc{display:block;color:var(--muted);font-size:.95rem;line-height:1.5;margin-top:.15rem}
+.fx{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.45rem}
+.chip{font-family:var(--display);font-size:.75rem;padding:.1rem .45rem;border-radius:3px;border:1px solid currentColor}
+.chip.up{color:var(--verify)} .chip.down{color:var(--danger)} .chip.flag{color:var(--signal)}
+
+.outcome{margin-top:1.5rem;padding:1rem 1.2rem;border-left:4px solid var(--verify);background:var(--surface);border-radius:0 6px 6px 0}
+.outcome .picked{font-family:var(--display);font-size:.9rem;color:var(--muted);margin:0 0 .35rem}
+.outcome p{margin:0 0 .75rem}
+.primary{margin-top:1.25rem;background:var(--ink);color:var(--surface);border:0;border-radius:4px;padding:.75rem 1.3rem;font-family:var(--display);font-weight:600;font-size:1rem;cursor:pointer}
+.primary:hover{filter:brightness(1.15)}
+.secondary{margin-top:1.25rem;margin-left:.5rem;background:none;border:1px solid var(--line);border-radius:4px;padding:.72rem 1.2rem;font-family:var(--display);font-weight:600;font-size:1rem;cursor:pointer}
+.secondary:hover{border-color:var(--ink)}
+.kbd{font-family:var(--display);font-size:.8rem;color:var(--muted);margin-top:.9rem}
+
+details.note{margin-top:1.75rem;border-top:1px solid var(--line);padding-top:1rem}
+details.note summary{cursor:pointer;font-family:var(--display);font-weight:600;font-size:.95rem;color:var(--verify);list-style:none;display:flex;align-items:center;gap:.5rem}
+details.note summary::-webkit-details-marker{display:none}
+details.note summary::before{content:"+";display:inline-grid;place-items:center;width:1.2rem;height:1.2rem;border:1px solid currentColor;border-radius:3px;font-size:.85rem}
+details.note[open] summary::before{content:"−"}
+details.note p{margin:.7rem 0 .3rem;font-size:.95rem;color:var(--ink)}
+details.note .src{font-size:.82rem;color:var(--muted);font-style:italic}
+
+.reflect{margin:1.5rem 0;padding:1rem 1.2rem;border:1px solid var(--signal);border-radius:6px}
+.reflect h3,.recap h3{margin:0 0 .4rem;font-family:var(--display);font-size:1rem;font-weight:600}
+.reflect p{margin:0}
+.recap ol{margin:.3rem 0 0;padding-left:1.2rem;font-size:.95rem}
+.recap li{margin:.2rem 0}
+.recap .y{font-family:var(--display);color:var(--muted);margin-right:.35rem}
+.factors{margin:.5rem 0 1rem;padding-left:1.2rem}
+.factors li{margin:.25rem 0}
+
+footer{border-top:1px solid var(--line);padding:1rem clamp(1rem,4vw,2.5rem);font-size:.82rem;color:var(--muted)}
+footer p{max-width:72rem;margin:0 auto}
+footer a{color:inherit}
+
+@media (max-width:900px){
+  .bar{grid-template-columns:1fr auto;gap:1rem}
+  .track{grid-column:1/-1;grid-row:2;max-width:none}
+  .stage{grid-template-columns:1fr}
+  .viewport{display:contents}
+  figure.art{order:1}
+  .story{order:2;max-width:none}
+  .meters{order:3}
+}
+@media (hover:none){.kbd{display:none}}
+@media (max-width:480px){
+  .brand p{display:none}
+  .meter{grid-template-columns:5.4rem 1fr 2rem 2.6rem}
+  .tbtn{padding:.3rem .5rem}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
+
+.predict{margin-top:1.5rem;padding:1.1rem 1.2rem;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--signal);border-radius:4px 6px 6px 4px}
+.predict .q{margin:0 0 .9rem;font-weight:600}
+.predict label{font-family:var(--display);font-weight:600;font-size:.95rem}
+.predict output{color:var(--signal);font-variant-numeric:tabular-nums}
+.predict input[type=range]{width:100%;margin:.6rem 0 .2rem;accent-color:var(--signal)}
+.predict .ends{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted);font-family:var(--display)}
+.reveal{margin-top:1.25rem;padding:1rem 1.2rem;border:1px solid var(--verify);border-radius:6px}
+.reveal p{margin:0 0 .5rem}.reveal .picked{font-family:var(--display);color:var(--verify);font-weight:600}
+details.note .src a{color:inherit}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="brand">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="none" stroke="currentColor" stroke-width="2"/><path d="M17 30V18M17 18L8 9M17 18l9-9M17 18V5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+    <div><h1>Choose an AI Path</h1><p>A strategy simulation, 2027–2040</p></div>
+  </div>
+  <ol class="track" id="track" aria-label="Timeline progress"></ol>
+  <div class="tools">
+    <button class="tbtn" id="hintsBtn" aria-pressed="false" title="Show how each choice moves your standing">Show effects</button>
+    <button class="tbtn" id="undoBtn" title="Undo last step (U)">Undo</button>
+    <button class="tbtn" id="restartBtn" title="Back to the start">Restart</button>
+  </div>
+</header>
+<main class="stage">
+  <section class="viewport" aria-label="Scene and standing">
+    <figure class="art" id="art"></figure>
+    <div class="meters" id="meters">
+      <h3>Your standing</h3>
+      <div id="meterRows"></div>
+      <p class="legend">Bars below 30 turn red. Endings depend on all four.</p>
+    </div>
+  </section>
+  <section class="story" id="story" aria-live="polite"></section>
+</main>
+<footer>
+  <p>Unofficial educational simulation by Suhaimi Bin Zainal Shah (<a href="https://aibenar.dev">AI Benar</a>). Inspired by <a href="https://ai-2040.com/" rel="noopener">AI 2040: Plan A</a> (AI Futures Project) and Peter Wildeford’s <a href="https://blog.peterwildeford.com/p/the-scramble-getting-in-position" rel="noopener">The Scramble</a>. Not affiliated with or endorsed by either. Story text is original; field notes paraphrase the sources, and figures should be checked against the originals. No tracking: progress is saved only in this browser. Companion games: <a href="https://github.com/suhaimizainalshah/scramble">The Scramble</a> and <a href="https://github.com/suhaimizainalshah/sign-off-ai">Sign-Off</a>.</p>
+</footer>
+<script src="game.js"></script>
+<script>
+/* ---------- Illustrations (original SVG, drawn in code) ---------- */
+var C = {cyan:"#3FC1C9", amber:"#F2A93B", red:"#E5484D", ink:"#0B1426", deep:"#0F1E38", pale:"#DCE6F2"};
+function rng(seed){var x=seed%2147483647; if(x<=0)x+=2147483646; return function(){x=(x*16807)%2147483647;return (x-1)/2147483646;};}
+function stars(seed,n,h){var r=rng(seed),o="";for(var i=0;i<n;i++){o+='<circle cx="'+(r()*400).toFixed(1)+'" cy="'+(r()*h).toFixed(1)+'" r="'+(r()*1.1+.2).toFixed(2)+'" fill="#fff" opacity="'+(r()*.6+.2).toFixed(2)+'"/>';}return o;}
+function wrap(inner,top,bottom,seed,label){
+  return '<svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" role="img" aria-label="'+label+'"><defs>'+
+  '<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+top+'"/><stop offset="1" stop-color="'+bottom+'"/></linearGradient>'+
+  '<radialGradient id="gA"><stop offset="0" stop-color="'+C.amber+'" stop-opacity=".75"/><stop offset="1" stop-color="'+C.amber+'" stop-opacity="0"/></radialGradient>'+
+  '<radialGradient id="gC"><stop offset="0" stop-color="'+C.cyan+'" stop-opacity=".7"/><stop offset="1" stop-color="'+C.cyan+'" stop-opacity="0"/></radialGradient>'+
+  '<radialGradient id="gR"><stop offset="0" stop-color="'+C.red+'" stop-opacity=".8"/><stop offset="1" stop-color="'+C.red+'" stop-opacity="0"/></radialGradient>'+
+  '</defs><rect width="400" height="260" fill="url(#sky)"/>'+stars(seed,70,180)+inner+'</svg>';
+}
+var ART = {
+  dawn:function(){var r=rng(7),o='<ellipse cx="200" cy="262" rx="280" ry="80" fill="url(#gA)"/>';
+    for(var i=0;i<21;i++){var h=30+r()*70,w=14+r()*8;o+='<rect x="'+(i*20-4)+'" y="'+(260-h)+'" width="'+w+'" height="'+h+'" fill="'+C.ink+'"/>';}
+    o+='<rect x="150" y="128" width="100" height="132" fill="'+C.deep+'" stroke="'+C.cyan+'" stroke-opacity=".6"/>';
+    for(var y=0;y<9;y++)for(var x=0;x<8;x++){o+='<rect x="'+(158+x*11.3)+'" y="'+(138+y*13)+'" width="7" height="6" fill="'+C.cyan+'" opacity="'+(r()*.8+.1).toFixed(2)+'"/>';}
+    for(var k=0;k<46;k++){o+='<circle cx="'+(140+r()*120).toFixed(1)+'" cy="'+(15+r()*110).toFixed(1)+'" r="'+(r()*1.4+.5).toFixed(2)+'" fill="'+C.cyan+'" opacity="'+(r()*.7+.2).toFixed(2)+'"/>';}
+    return wrap(o,"#081327","#3A2B4F",11,"A city at dusk with a glowing datacentre releasing swarms of AI agents");},
+  capitol:function(){var o='<ellipse cx="200" cy="250" rx="240" ry="60" fill="url(#gC)" opacity=".5"/>';
+    for(var i=0;i<14;i++){var x=128+i*11;o+='<line x1="'+x+'" y1="120" x2="'+x+'" y2="'+(10+((i*37)%60))+'" stroke="'+C.cyan+'" stroke-width="1.2" stroke-dasharray="3 6" opacity=".7"/>';}
+    o+='<path d="M120 175 Q120 110 200 105 Q280 110 280 175 Z" fill="'+C.deep+'" stroke="'+C.pale+'" stroke-opacity=".5"/><rect x="196" y="85" width="8" height="22" fill="'+C.pale+'" opacity=".7"/><circle cx="200" cy="82" r="5" fill="'+C.amber+'"/>';
+    o+='<rect x="100" y="175" width="200" height="12" fill="'+C.pale+'" opacity=".55"/>';
+    for(var c=0;c<10;c++){o+='<rect x="'+(108+c*19.5)+'" y="187" width="7" height="50" fill="'+C.pale+'" opacity=".45"/>';}
+    o+='<rect x="90" y="237" width="220" height="23" fill="'+C.ink+'"/>';
+    return wrap(o,"#0A1630","#22385E",23,"A domed legislature with streams of data rising from it");},
+  chips:function(){var o='';for(var i=0;i<=10;i++){o+='<line x1="'+(i*40)+'" y1="0" x2="'+(i*40)+'" y2="260" stroke="'+C.cyan+'" opacity=".08"/>';}for(var j=0;j<=6;j++){o+='<line x1="0" y1="'+(j*43)+'" x2="400" y2="'+(j*43)+'" stroke="'+C.cyan+'" opacity=".08"/>';}
+    o+='<rect x="60" y="120" width="70" height="70" rx="4" fill="'+C.deep+'" stroke="'+C.cyan+'"/><rect x="78" y="138" width="34" height="34" fill="'+C.cyan+'" opacity=".35"/>';
+    for(var p=0;p<6;p++){var q=126+p*11;o+='<line x1="'+q+'" y1="110" x2="'+q+'" y2="120" stroke="'+C.cyan+'"/><line x1="'+q+'" y1="190" x2="'+q+'" y2="200" stroke="'+C.cyan+'"/><line x1="50" y1="'+q+'" x2="60" y2="'+q+'" stroke="'+C.cyan+'"/><line x1="130" y1="'+q+'" x2="140" y2="'+q+'" stroke="'+C.cyan+'"/>';}
+    o+='<path d="M140 150 C210 40 290 60 340 120" fill="none" stroke="'+C.amber+'" stroke-width="2" stroke-dasharray="5 7"/>';
+    [[190,92],[240,70],[290,78]].forEach(function(b){o+='<rect x="'+(b[0]-5)+'" y="'+(b[1]-5)+'" width="10" height="10" fill="'+C.amber+'"/>';});
+    o+='<circle cx="340" cy="125" r="26" fill="url(#gR)"/><circle cx="340" cy="125" r="9" fill="none" stroke="'+C.red+'" stroke-width="2"/>';
+    return wrap(o,"#08142A","#14294A",31,"A chip whose shipment path arcs across a map into an untracked destination");},
+  lab:function(){var o='<line x1="0" y1="130" x2="180" y2="130" stroke="'+C.pale+'" stroke-width="3"/>';
+    o+='<circle cx="196" cy="130" r="50" fill="url(#gC)"/><polygon points="180,100 220,130 180,160" fill="'+C.deep+'" stroke="'+C.pale+'" stroke-opacity=".8"/>';
+    o+='<path d="M220 130 L360 75" stroke="'+C.cyan+'" stroke-width="3"/><path d="M220 130 L360 185" stroke="'+C.amber+'" stroke-width="3"/>';
+    [[360,55,C.cyan],[360,165,C.amber]].forEach(function(b){o+='<rect x="'+b[0]+'" y="'+b[1]+'" width="34" height="40" rx="3" fill="'+C.deep+'" stroke="'+b[2]+'"/>';for(var l=0;l<4;l++){o+='<rect x="'+(b[0]+6)+'" y="'+(b[1]+7+l*8)+'" width="22" height="3" fill="'+b[2]+'" opacity=".7"/>';}});
+    for(var d=0;d<8;d++){o+='<circle cx="'+(20+d*20)+'" cy="130" r="2" fill="'+C.cyan+'"/>';}
+    return wrap(o,"#071226","#1A2B48",41,"A fibre-optic line splitting through a prism into two verification servers");},
+  ballot:function(){var o='<ellipse cx="200" cy="250" rx="200" ry="50" fill="url(#gA)" opacity=".5"/>';
+    o+='<polygon points="130,160 270,160 285,245 115,245" fill="'+C.deep+'" stroke="'+C.pale+'" stroke-opacity=".6"/><rect x="170" y="156" width="60" height="6" fill="'+C.amber+'"/>';
+    [[95,40,-12],[170,25,4],[250,45,14]].forEach(function(p){o+='<g transform="rotate('+p[2]+' '+(p[0]+30)+' '+(p[1]+40)+')"><rect x="'+p[0]+'" y="'+p[1]+'" width="60" height="80" fill="'+C.cyan+'" fill-opacity=".12" stroke="'+C.cyan+'" stroke-opacity=".8"/>';for(var l=0;l<5;l++){o+='<rect x="'+(p[0]+8)+'" y="'+(p[1]+12+l*12)+'" width="'+(28+((l*13)%18))+'" height="3" fill="'+C.cyan+'" opacity=".7"/>';}o+='</g>';});
+    return wrap(o,"#0A1530","#2C2445",53,"A ballot box beneath floating holographic campaign panels");},
+  fork:function(){var o='<rect x="0" y="110" width="400" height="150" fill="'+C.ink+'"/><ellipse cx="200" cy="110" rx="260" ry="26" fill="url(#gA)"/>';
+    var xs=[60,130,200,270,340],labs=["D","C","B","A","S"];
+    xs.forEach(function(x,i){var hot=labs[i]==="A";o+='<path d="M200 260 L'+x+' 112" stroke="'+(hot?C.amber:C.cyan)+'" stroke-width="'+(hot?2.5:1.5)+'" opacity="'+(hot?1:.6)+'"/><circle cx="'+x+'" cy="92" r="13" fill="'+C.deep+'" stroke="'+(hot?C.amber:C.cyan)+'"/><text x="'+x+'" y="97" text-anchor="middle" font-family="Chakra Petch, sans-serif" font-size="13" font-weight="700" fill="'+(hot?C.amber:C.pale)+'">'+labs[i]+'</text>';});
+    return wrap(o,"#081327","#20365C",61,"Five diverging paths labelled D, C, B, A and S leading to the horizon");},
+  spiral:function(){var o='<circle cx="200" cy="130" r="120" fill="url(#gA)" opacity=".5"/>';
+    for(var i=0;i<16;i++){var s=12+i*14;o+='<rect x="'+(200-s/2)+'" y="'+(130-s/2)+'" width="'+s+'" height="'+s+'" fill="none" stroke="'+(i%2?C.cyan:C.amber)+'" stroke-opacity="'+(1-i*.05).toFixed(2)+'" transform="rotate('+(i*11)+' 200 130)"/>';}
+    o+='<circle cx="200" cy="130" r="5" fill="#fff"/>';
+    return wrap(o,"#060E1E","#1A1838",71,"Nested rotating squares spiralling outward from a bright core");},
+  throne:function(){var o='<circle cx="200" cy="40" r="60" fill="url(#gA)"/><polygon points="188,260 200,36 212,260" fill="'+C.deep+'" stroke="'+C.amber+'" stroke-opacity=".7"/><circle cx="200" cy="40" r="4" fill="#fff"/>';
+    var r=rng(9);for(var i=0;i<14;i++){o+='<ellipse cx="'+(r()*400).toFixed(0)+'" cy="'+(185+r()*30).toFixed(0)+'" rx="'+(50+r()*50).toFixed(0)+'" ry="'+(10+r()*10).toFixed(0)+'" fill="#3A4A6A" opacity=".55"/>';}
+    o+='<rect x="0" y="215" width="400" height="45" fill="#2A3856"/>';
+    return wrap(o,"#050B18","#24304D",83,"A single tower rising above the clouds with one light at its peak");},
+  war:function(){var o='<circle cx="100" cy="140" r="56" fill="'+C.deep+'" stroke="'+C.cyan+'"/><circle cx="300" cy="140" r="56" fill="'+C.deep+'" stroke="'+C.amber+'"/>';
+    [[-60,0],[-40,1],[-80,0]].forEach(function(a,i){o+='<path d="M140 '+(115+i*14)+' Q200 '+(115+a[0]+i*14)+' 260 '+(115+i*14)+'" fill="none" stroke="'+C.red+'" stroke-width="1.6" stroke-dasharray="4 5"/>';});
+    [[200,62],[226,76],[178,84]].forEach(function(p){o+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="14" fill="url(#gR)"/>';});
+    return wrap(o,"#0B0F1E","#2B1A2C",97,"Two globes linked by red arcs of conflict");},
+  handshake:function(){var o='<circle cx="200" cy="130" r="70" fill="url(#gC)" opacity=".7"/>';
+    o+='<ellipse cx="170" cy="130" rx="110" ry="46" fill="none" stroke="'+C.cyan+'" stroke-width="1.6" transform="rotate(-18 170 130)"/><ellipse cx="230" cy="130" rx="110" ry="46" fill="none" stroke="'+C.amber+'" stroke-width="1.6" transform="rotate(18 230 130)"/>';
+    var r=rng(5);for(var i=0;i<18;i++){var a=r()*Math.PI*2;o+='<circle cx="'+(200+Math.cos(a)*(40+r()*90)).toFixed(1)+'" cy="'+(130+Math.sin(a)*(20+r()*50)).toFixed(1)+'" r="2.2" fill="'+(i%2?C.cyan:C.amber)+'"/>';}
+    return wrap(o,"#081327","#1B2E4F",103,"Two interlocking orbits with inspectors moving between them");},
+  racks:function(){var o='<rect x="0" y="230" width="400" height="30" fill="'+C.ink+'"/><rect x="170" y="18" width="60" height="22" rx="3" fill="'+C.deep+'" stroke="'+C.cyan+'"/>';
+    for(var i=0;i<6;i++){var x=30+i*58,h=170-i*6;o+='<rect x="'+x+'" y="'+(230-h)+'" width="44" height="'+h+'" fill="'+C.deep+'" stroke="'+C.pale+'" stroke-opacity=".3"/>';for(var l=0;l<9;l++){o+='<rect x="'+(x+6)+'" y="'+(236-h+l*17)+'" width="32" height="4" fill="'+(l%3?C.cyan:C.amber)+'" opacity=".55"/>';}o+='<path d="M'+(x+22)+' '+(230-h)+' L200 40" stroke="'+C.cyan+'" stroke-width="1" opacity=".7"/>';}
+    return wrap(o,"#081327","#16274A",109,"Server racks with fine verification lines running to a monitor above");},
+  ocean:function(){var o='<circle cx="320" cy="55" r="22" fill="#E8EEF7"/><circle cx="320" cy="55" r="55" fill="url(#gC)" opacity=".4"/><rect x="0" y="165" width="400" height="95" fill="#0B1F3A"/>';
+    for(var w=0;w<8;w++){o+='<path d="M0 '+(172+w*11)+' Q50 '+(167+w*11)+' 100 '+(172+w*11)+' T200 '+(172+w*11)+' T300 '+(172+w*11)+' T400 '+(172+w*11)+'" fill="none" stroke="'+C.cyan+'" stroke-opacity="'+(.35-w*.035).toFixed(2)+'"/>';}
+    [[60,.8],[190,1],[300,.7]].forEach(function(p){var s=p[1],x=p[0];o+='<g transform="translate('+x+' 165) scale('+s+')"><rect x="-30" y="-28" width="60" height="22" fill="'+C.deep+'" stroke="'+C.pale+'" stroke-opacity=".5"/><line x1="-22" y1="-6" x2="-22" y2="10" stroke="'+C.pale+'" stroke-opacity=".5"/><line x1="22" y1="-6" x2="22" y2="10" stroke="'+C.pale+'" stroke-opacity=".5"/>';for(var l=0;l<5;l++){o+='<rect x="'+(-24+l*10)+'" y="-22" width="6" height="4" fill="'+C.amber+'"/>';}o+='</g>';});
+    return wrap(o,"#061229","#1A2F55",127,"Datacentre platforms floating at sea under a moon");},
+  ascent:function(){var o='<circle cx="200" cy="250" r="170" fill="url(#gA)"/><path d="M-20 260 Q200 170 420 260 Z" fill="'+C.ink+'"/><ellipse cx="200" cy="200" rx="230" ry="22" fill="none" stroke="'+C.cyan+'" stroke-opacity=".6"/><circle cx="200" cy="196" r="6" fill="#fff"/>';
+    return wrap(o,"#050B1C","#3A2C4E",139,"Sunrise over a planet's curve encircled by a thin ring");},
+  quiet:function(){var o='<rect x="0" y="200" width="400" height="60" fill="#05090F"/>';
+    [[30,90],[110,120],[200,100],[290,130]].forEach(function(b){o+='<rect x="'+b[0]+'" y="'+(200-b[1]+40)+'" width="80" height="'+(b[1]-40)+'" fill="#0A1322" stroke="#2A3A55"/>';});
+    o+='<polygon points="250,210 330,250 340,250" fill="'+C.amber+'" opacity=".25"/><circle cx="250" cy="210" r="3" fill="'+C.amber+'"/>';
+    return wrap(o,"#02060E","#0C1628",151,"Dark, powered-down datacentres under a bright sky, one inspector's torch");},
+  fracture:function(){var r=rng(13),o='';
+    for(var y=0;y<6;y++)for(var x=0;x<10;x++){var dx=(r()-.5)*(x>4?14:4),dy=(r()-.5)*(x>4?14:4),red=r()<.18;o+='<rect x="'+(22+x*36+dx).toFixed(1)+'" y="'+(30+y*36+dy).toFixed(1)+'" width="30" height="30" fill="'+(red?C.red:C.deep)+'" fill-opacity="'+(red?.55:1)+'" stroke="'+C.cyan+'" stroke-opacity=".35"/>';}
+    o+='<path d="M200 10 L188 80 L214 130 L192 190 L206 255" fill="none" stroke="'+C.red+'" stroke-width="2"/>';
+    return wrap(o,"#070D1C","#1C1A30",163,"A grid of tiles splitting apart along a red crack");}
+};
+
+
+window.ART = ART;
+window.APP = {
+  key: 'choose-an-ai-path-v1', version: '2.0.0',
+  bigLabel: function (v) { return v.when; },
+  introBig: '2027', introTitle: 'You have thirteen years', introArt: 'dawn', introCaption: '2027: the year the question becomes unavoidable',
+  startLabel: 'Begin in 2027', replayLabel: 'Replay from 2029',
+  introParas: [
+    'You are the new director of a government AI strategy unit. AI companies are racing to build systems smarter than humans in every way, and the decisions on your desk will shape whether humanity stays in control.',
+    'Each scene asks you to choose. Your choices move four measures of your standing: <strong>Control</strong>, <strong>Trust</strong>, <strong>Prosperity</strong> and <strong>Mandate</strong>. Nine endings are possible, and most of them are not good.',
+    'Open the field notes to see which real arguments each scene draws on. Turn on <em>Show effects</em> if you would rather see the trade-offs before you choose.'
+  ]
+};
+</script>
+<script src="ui.js"></script>
+</body>
+</html>

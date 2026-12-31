@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this game in teaching or research, please cite it."
+title: "Choose an AI Path: a strategy simulation, 2027–2040"
+authors:
+  - family-names: "Zainal Shah"
+    given-names: "Suhaimi"
+    name-particle: "Bin"
+version: 2.0.0
+date-released: 2026-12-31
+license: MIT
+repository-code: "https://github.com/suhaimizainalshah/choose-an-ai-path"
+url: "https://aibenar.dev/choose-an-ai-path/"
+keywords: [AI governance, AI safety, serious games, scenario planning, AI 2040]

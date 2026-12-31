@@ -35,6 +35,7 @@
     scramble: { t: 'Peter Wildeford, The Scramble', u: 'https://blog.peterwildeford.com/p/the-scramble-getting-in-position' },
     smuggling: { t: 'Epoch AI on chip smuggling', u: 'https://epoch.ai/publications/chip-smuggling' },
     pacing: { t: 'Pacing the Frontier statement', u: 'https://www.pacingthefrontier.com/' },
+    automation: { t: 'Favaro and Wright, Measurements for understanding the pace of AI development inside frontier labs (Anthropic Institute)', u: 'https://www.anthropic.com/institute/recursive-self-improvement' },
     baker: { t: 'Baker and others, verification for international AI governance', u: 'https://arxiv.org/abs/2507.15916' },
   };
 
@@ -45,7 +46,7 @@
         'The labs’ real prize is automating their own research. They are not there yet, but their internal models sit months ahead of anything the public can use, and nobody outside the building knows quite what those models can do.',
         'Your first memo goes to the President on Monday.'],
       prompt: 'Where do you put your weight first?',
-      note: { t: 'Why the gap between internal and public models matters', b: 'AI 2040 argues that the riskiest systems are those used inside labs to build the next generation. Keeping the gap between internal and publicly deployed models small lets society see frontier capabilities first-hand, rather than through abstract reports.', src: ['ai2040', 'transp'] },
+      note: { t: 'Why the gap between internal and public models matters', b: 'AI 2040 argues that the riskiest systems are those used inside labs to build the next generation. Keeping the gap between internal and publicly deployed models small lets society see frontier capabilities first-hand, rather than through abstract reports. Assessment: Anthropic Institute reported Claude leading 26% of its R&D tasks in August 2026 on Epoch AI’s AL0 to AL5 scale, with none fully autonomous. The figures are self-measured, so treat them as a signal to check, not settled fact.', src: ['ai2040', 'transp', 'automation'] },
       choices: [
         { label: 'Close the gap', desc: 'Require labs to disclose internal models, model specifications and internal usage within weeks.', fx: { control: 10, legit: 6, econ: -4 }, out: 'The labs grumble, but the first disclosure reports reach Capitol Hill, and the press finally has something concrete to argue about.' },
         { label: 'Let them run', desc: 'Back voluntary self-governance to protect the American lead.', fx: { control: -10, econ: 10, trust: -4 }, out: 'Markets cheer. Inside the labs, the next model trains on schedule, and nobody outside sees it.' },

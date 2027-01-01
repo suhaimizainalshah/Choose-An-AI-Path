@@ -65,3 +65,28 @@ test('option orders are seeded permutations', () => {
   assert.deepStrictEqual(a, b);
   assert.deepStrictEqual([...a].sort(), [0, 1, 2, 3, 4]);
 });
+
+test('dominant safety strategy no longer wins for free', () => {
+  const play = (indices) => {
+    let s = G.fresh();
+    for (const i of indices) {
+      if (s.phase === 'predict') s = G.predict(s, 0.5).state;
+      s = G.advance(G.choose(s, i).state).state;
+    }
+    return s;
+  };
+  // Close the gap, enforce and open a channel, build the retrofit,
+  // slow down together, Plan A, widen the circle, total transparency.
+  const prepared = [0, 2, 0, 1, 3, 1, 0];
+  const hold = play([...prepared, 0]);
+  assert.strictEqual(G.ending(hold).id, 'ascent', 'prepared safety path can still reach ascent');
+  assert.ok(hold.m.econ <= 40, 'ascent is bought with prosperity, not free');
+  const unpause = play([...prepared, 1]);
+  assert.notStrictEqual(G.ending(unpause).id, 'ascent', 'unpausing early must not also win');
+  // Same plan, but let the labs run in 2027 instead of closing the gap.
+  const letRun = play([1, 2, 0, 1, 3, 1, 0, 2]);
+  assert.notStrictEqual(G.ending(letRun).id, 'ascent', 'skipping early transparency must bite');
+  // Same plan, but repeal export controls so chips are never traced.
+  const repeal = play([0, 1, 0, 1, 3, 1, 0, 2]);
+  assert.notStrictEqual(G.ending(repeal).id, 'ascent', 'no chip ledger, no guarded dawn');
+});

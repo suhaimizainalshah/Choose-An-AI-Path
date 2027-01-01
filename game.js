@@ -58,7 +58,7 @@
         'A new estimate lands on your desk: a large share of China’s AI compute may have arrived through smuggling. Every untraced chip is a chip no future agreement can count.',
         'Beijing calls the export controls economic warfare. Your own commerce officials say they have neither the staff nor the data to enforce them.'],
       prompt: 'What do you do about export controls?',
-      note: { t: 'Smuggled chips and future deals', b: 'AI 2040 cites an Epoch AI estimate that roughly a third of Chinese compute is acquired through smuggling. The authors have reservations about export controls, but argue that if they exist they should be enforced, because chips that cannot be traced make any compute-based agreement harder to verify.', src: ['ai2040', 'smuggling'] },
+      note: { t: 'Smuggled chips and future deals', b: 'Epoch AI estimates that smuggled compute through 2025 had a median of roughly a third of China’s total compute, with a wide uncertainty range. AI 2040 cites that estimate. The authors have reservations about export controls, but argue that if they exist they should be enforced, because chips that cannot be traced make any compute-based agreement harder to verify.', src: ['ai2040', 'smuggling'] },
       choices: [
         { label: 'Enforce hard', desc: 'Fund investigators, close shipping loopholes and trace chips through third countries.', fx: { control: 6, trust: -10 }, flags: { traced: true }, out: 'Seizures rise sharply. Beijing retaliates with restrictions on critical minerals, and talks go cold.' },
         { label: 'Repeal them', desc: 'Drop controls you cannot enforce and lower the temperature with Beijing.', fx: { trust: 10, control: -8, econ: 3 }, out: 'Relations thaw. Chips now flow freely, and your ledger of who owns what gets blurrier by the month.' },
@@ -118,7 +118,7 @@
       ], next: 'a2' },
 
     a2: { step: 2, when: '2029', title: 'Keeping the lights on', art: 'racks', caption: 'Inference allowed, new training paused',
-      enter: (s) => (s.flags.retrofit ? { econ: -4 } : s.flags.toolkit ? { econ: -12, control: 2 } : { econ: -20, legit: -8 }),
+      enter: (s) => (s.flags.retrofit ? { econ: -4 } : s.flags.toolkit ? { econ: -12, control: 2 } : s.flags.talent ? { econ: -8, legit: -2 } : s.flags.crypto ? { econ: -12, trust: 4 } : { econ: -20, legit: -8 }),
       text: (s) => {
         let first;
         if (s.flags.retrofit) first = 'Your stockpile of optical taps pays off. Datacentres are split into isolated inference units, copies of every request flow to recomputation servers, and most AI services stay online through a few months of disruption.';
@@ -140,14 +140,14 @@
       prompt: 'How do you hold the line?',
       note: { t: 'Mutually assured compute destruction and dry tinder', b: 'AI 2040 proposes making post-deal datacentres hard for any one side to defend, eventually moving them offshore, so that walking out of the deal cannot buy a lasting advantage. Tom Davidson’s critique, “Plan A’s problem with dry tinder”, warns that compute built up during a pause would make a later breakdown far more dangerous.', src: ['verify', 'decline', 'scaling'] },
       choices: [
-        { label: 'Hold the pause', desc: 'Extend it, and require strong safety cases before any further scaling.', fx: { control: 6, econ: -4, legit: -2 }, out: 'The senators lose the vote by a handful. Alignment teams get the time they asked for.' },
-        { label: 'Unpause early', desc: 'Resume scaling now to capture the economic gains.', fx: { control: -15, econ: 10, trust: -6 }, out: 'Growth surges. So does nervousness in every capital that signed the deal.' },
+        { label: 'Hold the pause', desc: 'Extend it, and require strong safety cases before any further scaling.', fx: { control: 6, legit: -2 }, out: 'The senators lose the vote by a handful. Alignment teams get the time they asked for.' },
+        { label: 'Unpause early', desc: 'Resume scaling now to capture the economic gains.', fx: { control: -28, econ: 10, trust: -18 }, out: 'Growth surges. So does nervousness in every capital that signed the deal.' },
         { label: 'Move compute offshore', desc: 'Relocate datacentres to international waters, where either side could destroy them if the deal breaks.', fx: { control: 6, trust: 8, legit: -3 }, flags: { macd: true }, out: 'The first platforms anchor in open ocean. Defecting no longer pays.' },
       ],
       next: (s) => {
         const m = s.m;
         if (m.trust < 40 || m.control < 40) return 'end:decline';
-        if (m.control >= 60 && m.trust >= 55 && m.econ >= 25) return 'end:ascent';
+        if (m.control >= 85 && m.trust >= 80 && m.econ >= 35 && (s.flags.tracking || s.flags.traced)) return 'end:ascent';
         return 'end:fragile';
       } },
 
@@ -159,13 +159,13 @@
       note: { t: 'Why a race is hard to steer', b: 'AI 2040 argues that whoever “wins” will have little lead and little reason to slow down alone. Even if alignment works, control of superintelligence would rest with a very small group of people.', src: ['ai2040'] },
       choices: [
         { label: 'Hand over the keys', desc: 'Put AI systems in charge of critical infrastructure and defence.', fx: { econ: 10, control: -10 }, next: (s) => (s.m.control >= 45 ? 'end:throne' : 'end:handover'), out: 'The systems perform flawlessly. That is what worries the few people still reading the logs.' },
-        { label: 'Brake at the edge', desc: 'Attempt an emergency halt with Beijing, late as it is.', fx: { control: 6, econ: -8 }, next: (s) => ((s.flags.toolkit || s.flags.tracking || s.flags.traced) ? 'end:latebrake' : 'end:handover'), out: 'You call Beijing at 3am. The question is whether either side can prove it has stopped.' },
+        { label: 'Brake at the edge', desc: 'Attempt an emergency halt with Beijing, late as it is.', fx: { control: 6, econ: -8 }, next: (s) => ((s.m.control >= 40 && (s.flags.toolkit || s.flags.tracking || s.flags.traced)) ? 'end:latebrake' : 'end:handover'), out: 'You call Beijing at 3am. The question is whether either side can prove it has stopped.' },
       ] },
 
     c1: { step: 2, when: '2029', title: 'Burning the lead', art: 'capitol', caption: 'A head start, spent deliberately',
       text: () => ['America slows its frontier work, spending its lead on safety. Analysts estimate that China would need around a year to catch up, longer without American breakthroughs to copy.'],
       prompt: 'What do you do with the time?',
-      note: { t: 'What a lead buys', b: 'Wildeford estimates that China sits several months behind the US frontier once its compute lag is counted, and guesses it would need roughly a year to fully catch up if the US stopped. A unilateral pause buys time, but only as long as the lead lasts.', src: ['scramble'] },
+      note: { t: 'What a lead buys', b: 'Wildeford estimates that China sits roughly 6 months behind the frontier, or 8–10 months behind the very best models once its compute lag is counted, and guesses it would need roughly 10–14 months to fully catch up if the US stopped. A unilateral pause buys time, but only as long as the lead lasts.', src: ['scramble'] },
       choices: [
         { label: 'Spend it on alignment', desc: 'Pour the time into alignment research and safety cases.', fx: { control: 8, econ: -4 }, next: 'c2', out: 'Alignment teams make real progress. Across the Pacific, the gap shrinks month by month.' },
         { label: 'Trade it for a deal', desc: 'Offer to keep slowing down if Beijing agrees to verified limits.', fx: { trust: 10, control: 2 }, next: 'a1', out: 'Beijing sees a rare offer from a position of strength, and agrees to talk.' },
